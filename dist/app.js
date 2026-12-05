@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const meta = {
   points: {name:'Stippling', tip:'Thousands of little dots. One completely new picture.', icon:'<g fill="currentColor" stroke="none"><circle cx="5" cy="7" r="1"/><circle cx="11" cy="4" r="1"/><circle cx="18" cy="6" r="1"/><circle cx="7" cy="13" r="1"/><circle cx="14" cy="10" r="1"/><circle cx="20" cy="14" r="1"/><circle cx="4" cy="19" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="17" cy="20" r="1"/></g>'},
+  voronoi: {name:'Voronoi stippling', tip:'Relax dots into even, tone-guided spacing. More steps refine the pattern.', icon:'<path d="m2 8 7-5 8 2 5 7-5 9-9-1-6-6ZM9 3l2 9-3 8m3-8 11 0"/><g fill="currentColor" stroke="none"><circle cx="6" cy="11" r="1.2"/><circle cx="15" cy="8" r="1.2"/><circle cx="15" cy="17" r="1.2"/></g>'},
   topo: {name:'Contours', tip:'Follow the light with nested, topographic lines.', icon:'<path d="M3 15C0 7 11 1 17 4s6 10 2 15S6 24 3 15Z"/><path d="M7 14c-2-5 5-9 9-6s3 7 0 10-7 1-9-4Z"/><path d="M11 13c-1-2 2-4 4-2s0 5-2 4-2-1-2-2Z"/>'},
   ridges: {name:'Ridgelines', tip:'Stack simple lines into a landscape of light and shadow.', icon:'<path d="M2 19h4l5-8 4 5 3-2 4 5M2 14h4l5-8 4 5 3-2 4 5M2 9h4l5-8 4 5 3-2 4 5"/>'},
   terrain3d: {name:'3D terrain', tip:'Turn tones into an angled landscape or a miniature city.', icon:'<path d="m2 16 10 6 10-6-10-6ZM5 16V9l4-2v11M9 10l5-3v12M14 7V2l4 2v14M18 9l4 2v5"/>'},
@@ -11,7 +12,7 @@ const meta = {
 };
 let definitions, values = {}, presets = {}, method = 'points';
 const extras = {
-  points:{property:'auto'}, circles:{property:'darkness',grid:'staggered'}, scribble:{property:'darkness'},
+  points:{property:'auto'}, voronoi:{property:'auto'}, circles:{property:'darkness',grid:'staggered'}, scribble:{property:'darkness'},
   terrain3d:{style:'landscape',property:'brightness',hidden_lines:true}, ridges:{invert:'auto'},
 };
 const tracing = {feature:'auto',layout:'auto',direction:'auto'};
@@ -20,7 +21,7 @@ const visible = [true,true,true,true];
 let pointSize = .45, penSize = .3;
 let worker, ready = false, busy = false, exporting = false, pending = false;
 let sequence = 0, revision = 0, renderedRevision = -1, active, lastResult;
-let imageBuffer, sourceVersion = 0, sentSourceVersion = -1, sourceName = 'Paper bloom';
+let imageBuffer, sourceVersion = 0, sentSourceVersion = -1, sourceName = 'photo';
 let sourceURL, resultURL, pinnedURL, renderTimer, toastTimer, currentView = 'drawing';
 
 function svgIcon(markup) { return `<svg viewBox="0 0 24 24" aria-hidden="true">${markup}</svg>`; }
@@ -43,10 +44,16 @@ function badge(text, processing=false) {
 }
 function updateRenderButton() {
   $('render').disabled = !ready || busy || exporting || !imageBuffer;
-  $('render').textContent = !ready ? 'Preparing studio…' : busy ? 'Drawing…' : exporting ? 'Preparing download…' : 'Update drawing';
+  $('render').textContent = !ready ? 'Preparing studio…' : !imageBuffer ? 'Choose a photo first' : busy ? 'Drawing…' : exporting ? 'Preparing download…' : 'Update drawing';
 }
 function markDirty() {
-  revision++; setDownloads(false); badge('Settings changed');
+  revision++; setDownloads(false);
+  if (!imageBuffer) {
+    badge('Choose a photo');
+    if (ready) status('Choose a photo to begin. Everything runs on your device.');
+    return;
+  }
+  badge('Settings changed');
   if (!busy && ready) status('Settings changed. Update the drawing to download.');
   if ($('auto-update').checked) scheduleRender();
 }
@@ -67,7 +74,8 @@ function snapshot() {
 }
 function runRender() {
   clearTimeout(renderTimer);
-  if (!ready || !imageBuffer || busy || exporting) { pending = true; return; }
+  if (!imageBuffer) { pending = false; return; }
+  if (!ready || busy || exporting) { pending = true; return; }
   pending = false; busy = true;
   active = {id:++sequence,revision,settings:snapshot()};
   const message = {type:'render',id:active.id,settings:active.settings};
@@ -86,8 +94,9 @@ function showResult(result) {
   resultURL = URL.createObjectURL(new Blob([result.svg], {type:'image/svg+xml'}));
   $('drawing-image').src = resultURL;
   $('drawing-image').alt = `${meta[active.settings.method].name} drawing of ${active.settings.source_name}`;
+  setView(currentView);
   $('paper-preview').style.aspectRatio = `${result.width_mm}/${result.height_mm}`;
-  const dots = active.settings.method === 'points';
+  const dots = ['points','voronoi'].includes(active.settings.method);
   $('drawing-stats').textContent = `${result.marks.toLocaleString()} ${dots ? 'dots' : 'strokes'} · ${active.settings.page.paper.toUpperCase()} · ${active.settings.page.stroke_mm.toFixed(2)} mm ${dots ? 'dots' : 'pen'}`;
   $('canvas-label').textContent = `${meta[active.settings.method].name.toUpperCase()} / ${active.settings.source_name.toUpperCase()}`;
   $('layer-legend').replaceChildren();
@@ -111,8 +120,8 @@ function startEngine() {
     if (data.type === 'loading') status(data.message, true);
     if (data.type === 'ready') {
       ready = true; updateRenderButton();
-      status('Drawing tools ready. Everything runs on your device.');
-      runRender();
+      status(imageBuffer ? 'Drawing tools ready. Everything runs on your device.' : 'Drawing tools ready. Choose a photo to begin.');
+      if (imageBuffer) runRender();
     }
     if (data.type === 'fatal') engineFailed(data.message);
     if (data.type === 'result' && data.id === active?.id) {
@@ -174,9 +183,9 @@ function makeSelect(labelText, key, options, value, callback) {
 function specialControls() {
   $('special-controls').replaceChildren();
   const properties = [['Darkness','darkness'],['Brightness','brightness'],['Edge strength','edges'],['Color saturation','saturation']];
-  if (['points','circles','scribble','terrain3d'].includes(method)) {
-    const label = {points:'Dots from',circles:'Size from',scribble:'Shade from',terrain3d:'Height from'}[method];
-    makeSelect(label,'property',method === 'points' ? [['Automatic','auto'],...properties] : properties,extras[method].property,value=>{extras[method].property=value;markDirty();});
+  if (['points','voronoi','circles','scribble','terrain3d'].includes(method)) {
+    const label = {points:'Dots from',voronoi:'Dots from',circles:'Size from',scribble:'Shade from',terrain3d:'Height from'}[method];
+    makeSelect(label,'property',['points','voronoi'].includes(method) ? [['Automatic','auto'],...properties] : properties,extras[method].property,value=>{extras[method].property=value;markDirty();});
   }
   if (method === 'circles') makeSelect('Circle grid','grid',[['Staggered','staggered'],['Square','square']],extras.circles.grid,value=>{extras.circles.grid=value;markDirty();});
   if (method === 'terrain3d') {
@@ -217,8 +226,8 @@ function switchMethod(key) {
   method=key;
   for (const card of document.querySelectorAll('.method-card')) {const selected=card.dataset.method===key;card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));}
   $('method-description').textContent=meta[key].tip;
-  $('stroke').value=method==='points'?pointSize:penSize;
-  $('stroke-label').firstChild.textContent=method==='points'?'Dot size':'Pen width';
+  $('stroke').value=['points','voronoi'].includes(method)?pointSize:penSize;
+  $('stroke-label').firstChild.textContent=['points','voronoi'].includes(method)?'Dot size':'Pen width';
   $('stroke-out').textContent=Number($('stroke').value).toFixed(2)+' mm';
   specialControls();renderParameters();updatePreset();markDirty();
 }
@@ -253,27 +262,25 @@ async function setImage(file, name) {
     imageBuffer=await blob.arrayBuffer();sourceVersion++;sourceName=name;
     if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=URL.createObjectURL(blob);
     $('source-thumb').src=sourceURL;$('source-thumb').alt='Source photo: '+name;$('photo-image').src=sourceURL;$('photo-image').alt='Original photo: '+name;
+    $('source-thumb').hidden=false;setView(currentView);
     $('source-name').textContent=name+' · '+image.naturalWidth+' × '+image.naturalHeight;
     $('zoom').value='1';setZoom();markDirty();updateRenderButton();
     if(ready && !$('auto-update').checked) status('Photo loaded. Click Update drawing when you are ready.');
   } finally {URL.revokeObjectURL(url);}
-}
-async function useDemo() {
-  try {const response=await fetch('./assets/paper-bloom.png');if(!response.ok)throw new Error('The demo image could not load.');await setImage(await response.blob(),'Paper bloom');}
-  catch(error){status(error.message,false,true);}
 }
 function setZoom() {
   $('page-wrap').style.width=(Number($('zoom').value)*100)+'%';
   if($('zoom').value==='1') {$('preview-stage').scrollLeft=0;$('preview-stage').scrollTop=0;}
 }
 function setView(view) {
-  currentView=view;$('drawing-image').hidden=view!=='drawing';$('photo-image').hidden=view!=='photo';
+  currentView=view;$('drawing-image').hidden=view!=='drawing'||!resultURL;$('photo-image').hidden=view!=='photo'||!sourceURL;
+  $('empty-preview').hidden=Boolean(view==='drawing'?resultURL:sourceURL);
+  $('empty-preview').textContent=imageBuffer?'Update the drawing to see your preview.':'Choose a photo to begin.';
   for(const [id,key] of [['drawing-tab','drawing'],['photo-tab','photo']]){$(id).classList.toggle('selected',view===key);$(id).setAttribute('aria-pressed',String(view===key));}
 }
 function setupEvents() {
   $('render').addEventListener('click',runRender);$('retry').addEventListener('click',startEngine);
   $('auto-update').addEventListener('change',()=>{if($('auto-update').checked && renderedRevision!==revision)scheduleRender();});
-  $('use-demo').addEventListener('click',useDemo);
   $('photo-input').addEventListener('change',async event=>{const file=event.target.files?.[0];if(file){try{await setImage(file,file.name);}catch(error){status(error.message,false,true);}}event.target.value='';});
   const upload=$('upload-zone');
   for(const name of ['dragenter','dragover'])upload.addEventListener(name,event=>{event.preventDefault();upload.classList.add('dragging');});
@@ -287,7 +294,7 @@ function setupEvents() {
   for(const id of ['layer-source','ink-color','resolution','downsample','invert','paper','orientation'])$(id).addEventListener('change',()=>{$('paper-label').textContent=$('paper').value.toUpperCase();markDirty();});
   for(const id of ['brightness','contrast','margin','stroke','layer-cutoff']){
     const display=()=>{$(id+'-out').textContent=(id==='margin'?$(id).value:Number($(id).value).toFixed(2))+(['margin','stroke'].includes(id)?' mm':'');};
-    $(id).addEventListener('input',display);$(id).addEventListener('change',()=>{display();if(id==='stroke'){if(method==='points')pointSize=Number($(id).value);else penSize=Number($(id).value);}markDirty();});
+    $(id).addEventListener('input',display);$(id).addEventListener('change',()=>{display();if(id==='stroke'){if(['points','voronoi'].includes(method))pointSize=Number($(id).value);else penSize=Number($(id).value);}markDirty();});
   }
   $('zoom').addEventListener('change',setZoom);$('fit').addEventListener('click',()=>{$('zoom').value='1';setZoom();});
   $('drawing-tab').addEventListener('click',()=>setView('drawing'));$('photo-tab').addEventListener('click',()=>setView('photo'));
@@ -316,7 +323,7 @@ async function boot() {
       const button=document.createElement('button');button.className='method-card';button.dataset.method=key;button.innerHTML=svgIcon(entry.icon);button.append(document.createTextNode(entry.name));
       button.addEventListener('click',()=>switchMethod(key));$('method-grid').append(button);
     }
-    setupEvents();renderColorControls();switchMethod('points');startEngine();await useDemo();
+    setupEvents();renderColorControls();switchMethod('points');setView('drawing');startEngine();
   } catch(error){status(error.message,false,true);$('render').textContent='Please refresh';}
 }
 boot();

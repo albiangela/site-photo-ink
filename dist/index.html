@@ -3,10 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Make art from your photos. Explore stippling, contours, 3D landscapes, hatching and more. Free browser studio with SVG and PNG downloads. Your photos stay on your device.">
+  <meta name="description" content="Make art from your photos. Explore stippling, Voronoi stippling, contours, 3D landscapes, hatching and more. Free browser studio with SVG and PNG downloads. Your photos stay on your device.">
   <meta name="theme-color" content="#f5f6f8">
   <title>Photo / Ink — a drawing studio for your photos</title>
-  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -18,16 +17,16 @@
   <main class="studio">
     <aside class="controls" aria-label="Drawing controls">
       <section class="source-section">
-        <div class="section-heading"><h2>Your photo</h2><button class="text-button" id="use-demo">Use demo</button></div>
+        <div class="section-heading"><h2>Your photo</h2></div>
         <label class="upload" id="upload-zone" for="photo-input">
-          <img id="source-thumb" src="./assets/paper-bloom.png" alt="Current source image: Paper bloom demo">
+          <img id="source-thumb" alt="Your selected photo" hidden>
           <span><strong>Choose a photo</strong><small>or drop it here</small><span class="file-types">JPG, PNG, WebP · up to 20 MB</span></span>
           <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
         </label>
-        <div class="source-meta"><span id="source-name">Paper bloom · demo</span><span class="local-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Stays on your device</span></div>
+        <div class="source-meta"><span id="source-name">No photo selected</span><span class="local-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Stays on your device</span></div>
       </section>
       <section class="method-section">
-        <div class="section-heading"><h2>Find your style</h2><span class="subtle">8 ways to draw</span></div>
+        <div class="section-heading"><h2>Find your style</h2><span class="subtle">9 ways to draw</span></div>
         <div id="method-grid" class="method-grid" role="group" aria-label="Drawing style"></div>
         <p id="method-description" class="method-description">Thousands of little dots. One completely new picture.</p>
         <div class="preset-row" role="group" aria-label="Detail preset"><button data-preset="Minimal">Minimal</button><button data-preset="Balanced">Balanced</button><button data-preset="Detailed" class="selected" aria-pressed="true">Detailed</button></div>
@@ -80,11 +79,11 @@
         <div class="preview-actions"><button class="tool-button" id="pin" disabled title="Keep this drawing for comparison"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></svg>Compare</button><label class="zoom-label"><span class="visually-hidden">Preview zoom</span><select id="zoom"><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option></select></label><button class="tool-button" id="fit">Fit</button></div>
       </div>
       <div class="preview-stage" id="preview-stage">
-        <div class="page-wrap" id="page-wrap"><div class="paper" id="paper-preview"><img id="drawing-image" src="./assets/demo-points.svg" alt="Stippled drawing of the Paper bloom demo"><img id="photo-image" src="./assets/paper-bloom.png" alt="Original Paper bloom demo" hidden></div></div>
-        <span class="canvas-label" id="canvas-label">STIPPLING / PAPER BLOOM</span>
-        <span class="canvas-badge" id="canvas-badge">Example preview</span>
+        <div class="page-wrap" id="page-wrap"><div class="paper" id="paper-preview"><p class="empty-preview" id="empty-preview">Choose a photo to begin.</p><img id="drawing-image" alt="Your drawing" hidden><img id="photo-image" alt="Your original photo" hidden></div></div>
+        <span class="canvas-label" id="canvas-label">YOUR DRAWING</span>
+        <span class="canvas-badge" id="canvas-badge">Choose a photo</span>
       </div>
-      <div class="drawing-info"><div id="drawing-stats">Dots with a little personality.</div><div id="layer-legend" class="layer-legend"><span><i style="background:#1e293b"></i>Ink</span></div></div>
+      <div class="drawing-info"><div id="drawing-stats">Your preview will appear here.</div><div id="layer-legend" class="layer-legend"><span><i style="background:#1e293b"></i>Ink</span></div></div>
       <div class="engine-status" id="engine-status" role="status" aria-live="polite"><span class="spinner" id="status-spinner"></span><span id="status-message">Loading the drawing tools for your browser…</span><button class="text-button" id="retry" hidden>Retry</button></div>
       <div class="download-panel"><div><strong>Take your drawing with you.</strong><p>Print it, share it, or send the vectors to your plotter.</p></div><div class="download-buttons"><button class="secondary download" id="download-svg" disabled>SVG</button><button class="secondary download" id="download-png" disabled>PNG</button><button class="primary download" id="download-all" disabled>Download all</button></div></div>
       <p class="download-note">All files includes your SVG, high-resolution PNG, settings, and separate color layers.</p>
@@ -92,7 +91,7 @@
       <footer class="studio-footer"><span>Made for curious eyes and inky hands.</span><span>No account. No photo uploads. Just create.</span></footer>
     </section>
   </main>
-  <dialog id="help-dialog"><div class="dialog-heading"><h2>A small studio. Lots to explore.</h2><button class="icon-button" id="help-close" aria-label="Close help">×</button></div><p>Start with the demo, or choose your own photo. Pick a style and tune it until it feels right.</p><div class="help-grid"><div><h3>Find your mark</h3><p>Stippling uses individual dots. Contours trace tones. Ridgelines and 3D views turn light into terrain. Hatching, circles, and scribbles add texture.</p></div><div><h3>Make it colorful</h3><p>Open Ink & color layers. Separate subject and background using a tone cutoff, or use up to four tone bands. Pick a color for each layer.</p></div><div><h3>Keep your originals private</h3><p>Photos are processed in this browser and are never uploaded by this app. Reloading clears them. The drawing tools download on your first visit.</p></div><div><h3>Take it to paper</h3><p>Set paper size and margins, then download SVG, PNG, or all files. The archive includes one SVG per visible color layer for separate pen passes. Dots are filled SVG circles.</p></div></div><p class="hint">Subject separation follows tones, so busy backgrounds may need tuning. 3D heights come from photo tones rather than measured scene depth. Higher detail takes longer; the page stays responsive while your drawing is built.</p><button class="primary" id="help-done">Let's make something</button></dialog>
+  <dialog id="help-dialog"><div class="dialog-heading"><h2>A small studio. Lots to explore.</h2><button class="icon-button" id="help-close" aria-label="Close help">×</button></div><p>Choose your own photo to begin. Pick a style and tune it until it feels right.</p><div class="help-grid"><div><h3>Find your mark</h3><p>Stippling uses individual dots. Voronoi stippling relaxes them into more even spacing. Contours trace tones. Ridgelines and 3D views turn light into terrain. Hatching, circles, and scribbles add texture.</p></div><div><h3>Make it colorful</h3><p>Open Ink & color layers. Separate subject and background using a tone cutoff, or use up to four tone bands. Pick a color for each layer.</p></div><div><h3>Keep your originals private</h3><p>Photos are processed in this browser and are never uploaded by this app. Reloading clears them. The drawing tools download on your first visit.</p></div><div><h3>Take it to paper</h3><p>Set paper size and margins, then download SVG, PNG, or all files. The archive includes one SVG per visible color layer for separate pen passes. Dots are filled SVG circles.</p></div></div><p class="hint">Subject separation follows tones, so busy backgrounds may need tuning. 3D heights come from photo tones rather than measured scene depth. Higher detail takes longer; the page stays responsive while your drawing is built.</p><button class="primary" id="help-done">Let's make something</button></dialog>
   <div class="toast" id="toast" role="status" hidden></div>
   <noscript><p class="no-script">This drawing studio needs JavaScript. Enable it to process photos on your device.</p></noscript>
 </body>

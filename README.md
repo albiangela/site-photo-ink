@@ -8,7 +8,7 @@ The browser worker loads [Pyodide 0.27.7](https://pyodide.org/en/0.27.7/usage/we
 
 `dist/photoplot.py` is the notebook's drawing engine. `dist/browser_bridge.py` adapts its functions to image buffers, settings, SVG results, and PNG/ZIP exports. `dist/methods.json` contains the notebook's slider definitions and presets. Keep these copies synchronized when changing the notebook engine. The web app never starts or connects to a physical plotter.
 
-The Paper bloom sample and initial SVG are newly generated demonstration artwork. No personal photographs, notebook outputs, local filesystem paths, or credentials are bundled for publication.
+No images are bundled. Visitors choose their own photos; the studio starts with an empty canvas. All nine methods, including tone-weighted Voronoi stippling, run on the visitor’s device.
 
 The Site identity and static deployment directory are tracked in `.openai/hosting.json`. Publish through the Sites source and deployment workflow.
 

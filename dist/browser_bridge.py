@@ -17,7 +17,7 @@ import photoplot as pp
 METHODS = {
     "topo": pp.topo_contours, "channels": pp.channel_lines,
     "ridges": pp.ridgelines, "terrain3d": pp.terrain_3d,
-    "hatch": pp.crosshatch, "points": pp.point_art,
+    "hatch": pp.crosshatch, "points": pp.point_art, "voronoi": pp.voronoi_stipple,
     "circles": pp.circle_halftone, "scribble": pp.circle_scribble,
 }
 _source = None
@@ -44,7 +44,7 @@ def render_request(payload):
         raise ValueError("Choose a photo first.")
     method = request["method"]
     if method not in METHODS:
-        raise ValueError("Choose one of the eight drawing styles.")
+        raise ValueError("Choose one of the nine drawing styles.")
     started = time.perf_counter()
     signature = json.dumps({k: request[k] for k in ("method", "parameters", "adjustments", "working_size", "tracing")}, sort_keys=True)
     if signature != _signature:

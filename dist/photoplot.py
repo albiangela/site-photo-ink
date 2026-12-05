@@ -31,6 +31,7 @@ import numpy as np
 from PIL import Image, ImageOps
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, sobel
+from scipy.spatial import cKDTree
 
 # Portrait sizes in mm.
 PAPER = {
@@ -788,6 +789,68 @@ def point_art(photo, spacing=5, density=1.0, jitter=0.9, gamma=1.0, blur=1.0,
     order = np.lexsort((np.where(rows % 2, -centers[:, 0], centers[:, 0]), rows))
     return Drawing([center[None, :] for center in centers[order]], photo.W, photo.H,
                    name=f"{photo.name}_points")
+
+
+def voronoi_stipple(photo, n_points=2500, iterations=15, gamma=1.0, blur=1.0,
+                    threshold=0.03, seed=7, property="auto", downsample=2):
+    """Place isolated dots using sampled, tone-weighted Lloyd relaxation.
+
+    Each iteration assigns tone samples to their nearest dot (Voronoi cells),
+    then moves each dot to its cell's weighted centroid. Squared tone weights
+    encourage dot density to follow the selected image property. The seed
+    fixes the initial weighted sample; iterations=0 returns that arrangement.
+    n_points is capped by the number of nonzero samples, and blank tones
+    return no dots. The integration grid is limited to 600 pixels along its
+    longest side for predictable notebook/browser memory use. Downsample
+    can reduce it further. Dot diameter is controlled by export stroke_mm.
+    """
+    values = (n_points, iterations, gamma, blur, threshold, seed, downsample)
+    if (not np.isfinite(values).all() or n_points < 1 or int(n_points) != n_points
+            or iterations < 0 or int(iterations) != iterations or gamma <= 0 or blur < 0
+            or not 0 <= threshold < 1 or seed < 0 or int(seed) != seed or downsample <= 0):
+        raise ValueError("Use a positive integer dot count, nonnegative integer iterations/seed, "
+                         "positive gamma/downsample, nonnegative blur, and threshold in [0, 1).")
+    if property == "auto":
+        gray = np.asarray(photo.bw, float) / 255
+        border = np.concatenate([gray[0], gray[-1], gray[:, 0], gray[:, -1]])
+        property = "brightness" if np.median(border) < 0.5 else "darkness"
+    sample_step = max(downsample, max(photo.W, photo.H) / 600)
+    field = _property_map(photo, property, blur, sample_step)
+    strength = np.clip((field - threshold) / (1 - threshold), 0, 1) ** gamma
+    # Normalize before squaring to avoid underflow in very faint images.
+    maximum = float(strength.max())
+    if maximum == 0:
+        return Drawing([], photo.W, photo.H, name=f"{photo.name}_voronoi")
+    strength /= maximum
+    weights = strength ** 2
+    ys, xs = np.nonzero(weights > 0)
+    samples = np.column_stack([xs, ys]) * _pixel_scale(photo, field)
+    weights = weights[ys, xs]
+    probability = strength[ys, xs]
+    probability /= probability.sum()
+    count = min(int(n_points), len(samples))
+    rng = np.random.default_rng(int(seed))
+    centers = samples[rng.choice(len(samples), size=count, replace=False, p=probability)].copy()
+    for _ in range(int(iterations)):
+        # A nearest-neighbour query gives raster Voronoi labels without a
+        # sample-by-dot distance matrix or browser-incompatible thread pool.
+        labels = cKDTree(centers).query(samples, workers=1)[1]
+        mass = np.bincount(labels, weights=weights, minlength=count)
+        occupied = mass > 0
+        updated = centers.copy()
+        for axis in (0, 1):
+            weighted_sum = np.bincount(labels, weights=weights * samples[:, axis], minlength=count)
+            updated[occupied, axis] = weighted_sum[occupied] / mass[occupied]
+        movement = np.max(np.linalg.norm(updated - centers, axis=1))
+        centers = updated
+        if movement < 0.01:
+            break
+    # Keep pen travel orderly without connecting any of the dots.
+    row_height = max(1.0, np.sqrt(photo.W * photo.H / count))
+    rows = np.floor(centers[:, 1] / row_height).astype(int)
+    order = np.lexsort((np.where(rows % 2, -centers[:, 0], centers[:, 0]), rows))
+    return Drawing([center[None, :] for center in centers[order]], photo.W, photo.H,
+                   name=f"{photo.name}_voronoi")
 
 
 def circle_halftone(photo, spacing=12, radius_scale=0.45, gamma=1.0, blur=1.0,
