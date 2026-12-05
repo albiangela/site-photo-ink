@@ -1,0 +1,514 @@
+{
+  "topo": {
+    "name": "Topographic contours",
+    "help": "Brightness becomes a height map. More levels add lines; more blur simplifies shapes.",
+    "params": {
+      "n_levels": [
+        "Contour levels",
+        18,
+        2,
+        60
+      ],
+      "sigma": [
+        "Blur",
+        3.0,
+        0.0,
+        20.0,
+        0.5
+      ]
+    },
+    "presets": {
+      "Minimal": {
+        "n_levels": 8,
+        "sigma": 7.0
+      },
+      "Detailed": {
+        "n_levels": 36,
+        "sigma": 1.5
+      }
+    }
+  },
+  "channels": {
+    "name": "Channel / subject outlines",
+    "help": "Trace a subject's silhouette or flowing texture. Choose what to trace below, or use automatic detection.",
+    "params": {
+      "along": [
+        "Along blur",
+        12.0,
+        0.0,
+        40.0,
+        0.5
+      ],
+      "across": [
+        "Across blur",
+        2.0,
+        0.0,
+        15.0,
+        0.25
+      ],
+      "detrend": [
+        "Local contrast",
+        30.0,
+        1.0,
+        80.0,
+        1.0
+      ],
+      "percentile": [
+        "Texture cutoff %",
+        75,
+        5,
+        98
+      ],
+      "subject_levels": [
+        "Nested outlines",
+        3,
+        1,
+        15
+      ],
+      "min_span": [
+        "Minimum span",
+        0.03,
+        0.0,
+        0.5,
+        0.01
+      ],
+      "smooth": [
+        "Line smoothing",
+        2.0,
+        0.0,
+        12.0,
+        0.5
+      ],
+      "step": [
+        "Point spacing px",
+        3,
+        1,
+        16
+      ]
+    },
+    "presets": {
+      "Minimal": {
+        "subject_levels": 1,
+        "min_span": 0.12,
+        "smooth": 4.0,
+        "across": 4.0
+      },
+      "Detailed": {
+        "subject_levels": 6,
+        "min_span": 0.01,
+        "smooth": 1.0,
+        "across": 1.0
+      }
+    }
+  },
+  "ridges": {
+    "name": "Ridgelines",
+    "help": "Stacked lines rise into terrain. Smaller spacing adds density; relief controls the height of the hills.",
+    "params": {
+      "spacing": [
+        "Line spacing px",
+        6,
+        2,
+        30
+      ],
+      "amp": [
+        "Relief",
+        0.1,
+        0.0,
+        0.4,
+        0.01
+      ],
+      "blur": [
+        "Terrain blur",
+        3.0,
+        0.0,
+        20.0,
+        0.5
+      ],
+      "detrend": [
+        "Local contrast",
+        30.0,
+        1.0,
+        80.0,
+        1.0
+      ],
+      "gap_percentile": [
+        "Gap cutoff %",
+        90,
+        30,
+        100
+      ],
+      "min_seg": [
+        "Minimum run",
+        4,
+        2,
+        30
+      ]
+    },
+    "presets": {
+      "Minimal": {
+        "spacing": 12,
+        "amp": 0.06,
+        "blur": 6.0
+      },
+      "Detailed": {
+        "spacing": 3,
+        "amp": 0.16,
+        "blur": 1.5
+      }
+    }
+  },
+  "terrain3d": {
+    "name": "3D landscape / skyline",
+    "help": "Photo tones become heights in an angled 3D view. Choose a smooth landscape or city blocks. Rotate the view, lower the elevation for a skyline, and raise the relief for taller peaks. Hidden lines are removed from both preview and exports.",
+    "params": {
+      "grid_size": [
+        "Grid cells",
+        36,
+        8,
+        80,
+        2
+      ],
+      "relief": [
+        "Relief",
+        0.35,
+        0.0,
+        0.8,
+        0.025
+      ],
+      "azimuth": [
+        "View rotation \u00b0",
+        35,
+        -180,
+        180,
+        5
+      ],
+      "elevation": [
+        "View elevation \u00b0",
+        30,
+        5,
+        85,
+        5
+      ],
+      "blur": [
+        "Terrain blur",
+        2.0,
+        0.0,
+        12.0,
+        0.5
+      ],
+      "gamma": [
+        "Height gamma",
+        1.0,
+        0.2,
+        3.0,
+        0.1
+      ],
+      "threshold": [
+        "Height cutoff",
+        0.03,
+        0.0,
+        0.9,
+        0.01
+      ],
+      "street_gap": [
+        "Street gap %",
+        20,
+        5,
+        60,
+        5
+      ]
+    },
+    "presets": {
+      "Minimal": {
+        "grid_size": 20,
+        "relief": 0.25,
+        "blur": 4.0
+      },
+      "Detailed": {
+        "grid_size": 60,
+        "relief": 0.4,
+        "blur": 1.0
+      }
+    }
+  },
+  "hatch": {
+    "name": "Crosshatching",
+    "help": "Shadows become straight strokes. Extra layers add directions in darker areas; higher cutoff leaves more white.",
+    "params": {
+      "spacing": [
+        "Line spacing px",
+        7,
+        2,
+        30
+      ],
+      "angle": [
+        "Angle \u00b0",
+        30,
+        0,
+        175,
+        5
+      ],
+      "layers": [
+        "Hatch layers",
+        3,
+        1,
+        4
+      ],
+      "threshold": [
+        "Shadow cutoff",
+        0.18,
+        0.0,
+        0.9,
+        0.02
+      ],
+      "blur": [
+        "Tone blur",
+        1.0,
+        0.0,
+        10.0,
+        0.5
+      ],
+      "min_length": [
+        "Minimum stroke",
+        3,
+        0,
+        30
+      ]
+    },
+    "presets": {
+      "Minimal": {
+        "spacing": 12,
+        "layers": 1,
+        "threshold": 0.3
+      },
+      "Detailed": {
+        "spacing": 4,
+        "layers": 4,
+        "threshold": 0.12
+      }
+    }
+  },
+  "points": {
+    "name": "Single point art \u00b7 stippling",
+    "help": "Separate round dots form the image. Stronger tones receive more dots, all the same size. Automatic chooses light or dark subject tones from the photo border. Lower spacing adds detail; change the seed for another repeatable arrangement.",
+    "params": {
+      "spacing": [
+        "Dot spacing px",
+        5,
+        2,
+        24
+      ],
+      "density": [
+        "Dot density",
+        1.0,
+        0.1,
+        1.0,
+        0.05
+      ],
+      "jitter": [
+        "Scatter",
+        0.9,
+        0.0,
+        1.0,
+        0.05
+      ],
+      "gamma": [
+        "Tone gamma",
+        1.0,
+        0.2,
+        3.0,
+        0.1
+      ],
+      "blur": [
+        "Tone blur",
+        1.0,
+        0.0,
+        10.0,
+        0.5
+      ],
+      "threshold": [
+        "Tone cutoff",
+        0.03,
+        0.0,
+        0.9,
+        0.01
+      ],
+      "seed": [
+        "Variation seed",
+        7,
+        0,
+        99
+      ]
+    },
+    "presets": {
+      "Minimal": {
+        "spacing": 9,
+        "density": 0.7,
+        "threshold": 0.1
+      },
+      "Detailed": {
+        "spacing": 3,
+        "gamma": 0.8,
+        "blur": 0.5,
+        "threshold": 0.01
+      }
+    }
+  },
+  "circles": {
+    "name": "Circle halftone",
+    "help": "Small circle outlines grow with the selected picture property. Overlap enlarges radii by that percentage so neighbours can intersect. Gamma below 1 enlarges midtones; tiny circles are skipped.",
+    "params": {
+      "spacing": [
+        "Circle spacing px",
+        12,
+        4,
+        40
+      ],
+      "radius_scale": [
+        "Radius / spacing",
+        0.45,
+        0.05,
+        0.5,
+        0.05
+      ],
+      "overlap": [
+        "Overlap %",
+        0,
+        0,
+        200,
+        5
+      ],
+      "gamma": [
+        "Tone gamma",
+        1.0,
+        0.2,
+        3.0,
+        0.1
+      ],
+      "blur": [
+        "Tone blur",
+        1.0,
+        0.0,
+        10.0,
+        0.5
+      ],
+      "threshold": [
+        "Tone cutoff",
+        0.03,
+        0.0,
+        0.9,
+        0.01
+      ],
+      "min_radius": [
+        "Min radius px",
+        0.25,
+        0.0,
+        3.0,
+        0.05
+      ]
+    },
+    "presets": {
+      "Minimal": {
+        "spacing": 20,
+        "radius_scale": 0.35,
+        "threshold": 0.12
+      },
+      "Detailed": {
+        "spacing": 7,
+        "gamma": 0.7,
+        "blur": 0.5,
+        "threshold": 0.01
+      }
+    }
+  },
+  "scribble": {
+    "name": "Circle scribble",
+    "help": "Stronger image values make larger, denser loops. Radius variation changes loop sizes independently: 0 follows only image tones, 0.5 varies radii by up to \u00b150%. Stroke wander 0 keeps horizontal rows. Regular rows % mixes regular and wandering rows; 100 keeps every row horizontal. Change the seed for another repeatable pattern.",
+    "params": {
+      "spacing": [
+        "Stroke spacing px",
+        10,
+        6,
+        32
+      ],
+      "radius": [
+        "Loop radius px",
+        4.0,
+        1.0,
+        14.0,
+        0.5
+      ],
+      "radius_variation": [
+        "Radius variation",
+        0.45,
+        0.0,
+        1.0,
+        0.05
+      ],
+      "density": [
+        "Loop density",
+        1.5,
+        0.25,
+        3.0,
+        0.25
+      ],
+      "irregularity": [
+        "Stroke wander",
+        0.7,
+        0.0,
+        1.0,
+        0.05
+      ],
+      "regular_rows": [
+        "Regular rows %",
+        0,
+        0,
+        100,
+        5
+      ],
+      "gamma": [
+        "Tone gamma",
+        0.8,
+        0.2,
+        3.0,
+        0.1
+      ],
+      "blur": [
+        "Tone blur",
+        1.0,
+        0.0,
+        10.0,
+        0.5
+      ],
+      "threshold": [
+        "Tone cutoff",
+        0.05,
+        0.0,
+        0.9,
+        0.01
+      ],
+      "seed": [
+        "Variation seed",
+        7,
+        0,
+        99
+      ]
+    },
+    "presets": {
+      "Minimal": {
+        "spacing": 16,
+        "radius": 3.0,
+        "density": 1.0,
+        "threshold": 0.12
+      },
+      "Detailed": {
+        "spacing": 6,
+        "radius": 3.5,
+        "density": 2.0,
+        "blur": 0.5,
+        "threshold": 0.02
+      }
+    }
+  }
+}

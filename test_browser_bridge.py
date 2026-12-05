@@ -1,0 +1,78 @@
+"""Check every public web style and its downloadable files against the engine."""
+import base64
+import io
+import json
+from pathlib import Path
+import sys
+import unittest
+import xml.etree.ElementTree as ET
+import zipfile
+
+sys.path.insert(0, str(Path(__file__).parent / "dist"))
+import browser_bridge as app
+from PIL import Image
+
+
+class BrowserBridgeTests(unittest.TestCase):
+    def setUp(self):
+        app.load_source('dist/assets/paper-bloom.png')
+        self.config = json.loads(Path('dist/methods.json').read_text())
+
+    def request(self, method):
+        return dict(method=method, parameters={k:v[1] for k,v in self.config[method]['params'].items()},
+                    adjustments=dict(brightness=1, contrast=1, invert=False), working_size=320,
+                    tracing=dict(feature='auto', layout='auto', direction='auto'), source_name='Paper bloom',
+                    colors=dict(mode='bands', source='auto', n_layers=4),
+                    page=dict(paper='A4', orientation='landscape', margin=15, stroke_mm=.45))
+
+    def test_all_eight_styles_render_colored_svg(self):
+        for method in self.config:
+            with self.subTest(method=method):
+                result = json.loads(app.render_request(json.dumps(self.request(method))))
+                self.assertGreater(result['marks'], 0)
+                self.assertEqual(result['settings']['method'], method)
+                self.assertEqual(len(result['layers']), 4)
+                ET.fromstring(result['svg'])
+
+    def test_downloads_contain_exact_preview_and_registered_layers(self):
+        request = self.request('points')
+        result = json.loads(app.render_request(json.dumps(request)))
+        png = base64.b64decode(app.export_request('png'))
+        self.assertEqual(Image.open(io.BytesIO(png)).format, 'PNG')
+        archive = zipfile.ZipFile(io.BytesIO(base64.b64decode(app.export_request('zip'))))
+        self.assertEqual(archive.read('drawing.svg').decode(), result['svg'])
+        self.assertEqual(archive.read('drawing.png'), png)
+        settings = json.loads(archive.read('settings.json'))
+        self.assertIsNone(settings['source'])
+        self.assertEqual(settings['page']['stroke_mm'], .45)
+        layers = [name for name in archive.namelist() if name.startswith('layers/')]
+        self.assertGreater(len(layers), 1)
+        for name in layers:
+            svg = ET.fromstring(archive.read(name))
+            self.assertEqual(svg.attrib['width'], '297mm')
+            self.assertEqual(svg.attrib['height'], '210mm')
+
+    def test_recolor_reuses_geometry_and_photo_changes_invalidate_it(self):
+        request = self.request('terrain3d')
+        app.render_request(json.dumps(request))
+        base = app._base
+        request['colors']['mode'] = 'subject'
+        app.render_request(json.dumps(request))
+        self.assertIs(app._base, base)
+        request['parameters']['azimuth'] = -45
+        app.render_request(json.dumps(request))
+        self.assertIsNot(app._base, base)
+        app.load_source('dist/assets/paper-bloom.png')
+        self.assertIsNone(app._base)
+
+    def test_hidden_layers_disable_empty_export(self):
+        request = self.request('points')
+        request['colors']['visible'] = [False]*4
+        result = json.loads(app.render_request(json.dumps(request)))
+        self.assertEqual(result['marks'], 0)
+        with self.assertRaises(ValueError):
+            app.export_request('png')
+
+
+if __name__ == '__main__':
+    unittest.main()

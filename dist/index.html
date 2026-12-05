@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make art from your photos. Explore stippling, contours, 3D landscapes, hatching and more. Free browser studio with SVG and PNG downloads. Your photos stay on your device.">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>Photo / Ink — a drawing studio for your photos</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Photo Ink home"><span class="brand-icon" aria-hidden="true">✳</span> Photo<span class="brand-slash">/</span>Ink <span class="brand-tag">PHOTO DRAWING STUDIO</span></a>
+    <nav aria-label="Main"><button class="quiet" id="help-open">How it works</button><button class="share-button" id="share">Share studio <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4m-6 8 6 4"/></svg></button></nav>
+  </header>
+  <main class="studio">
+    <aside class="controls" aria-label="Drawing controls">
+      <section class="source-section">
+        <div class="section-heading"><h2>Your photo</h2><button class="text-button" id="use-demo">Use demo</button></div>
+        <label class="upload" id="upload-zone" for="photo-input">
+          <img id="source-thumb" src="./assets/paper-bloom.png" alt="Current source image: Paper bloom demo">
+          <span><strong>Choose a photo</strong><small>or drop it here</small><span class="file-types">JPG, PNG, WebP · up to 20 MB</span></span>
+          <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+        </label>
+        <div class="source-meta"><span id="source-name">Paper bloom · demo</span><span class="local-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Stays on your device</span></div>
+      </section>
+      <section class="method-section">
+        <div class="section-heading"><h2>Find your style</h2><span class="subtle">8 ways to draw</span></div>
+        <div id="method-grid" class="method-grid" role="group" aria-label="Drawing style"></div>
+        <p id="method-description" class="method-description">Thousands of little dots. One completely new picture.</p>
+        <div class="preset-row" role="group" aria-label="Detail preset"><button data-preset="Minimal">Minimal</button><button data-preset="Balanced">Balanced</button><button data-preset="Detailed" class="selected" aria-pressed="true">Detailed</button></div>
+      </section>
+      <details class="control-section" open>
+        <summary>Fine tune <span id="preset-label">Detailed</span></summary>
+        <div class="detail-content" id="special-controls"></div>
+        <div class="detail-content" id="parameters"></div>
+      </details>
+      <details class="control-section">
+        <summary>Ink & color layers <span id="color-mode-label">Single ink</span></summary>
+        <div class="detail-content">
+          <label class="field">Color mode<select id="color-mode"><option value="single">Single ink</option><option value="subject">Subject + background</option><option value="bands">Tone layers</option></select></label>
+          <label class="color-row" id="single-ink-row"><span>Ink color</span><input id="ink-color" type="color" value="#1e293b" aria-label="Ink color"></label>
+          <div id="multi-color-controls" hidden>
+            <label class="field">Split from<select id="layer-source"><option value="auto">Automatic contrast</option><option value="brightness">Brightness</option><option value="darkness">Darkness</option><option value="saturation">Color saturation</option></select></label>
+            <label class="field" id="layer-count-row">Number of layers<select id="layer-count"><option>2</option><option selected>3</option><option>4</option></select></label>
+            <label class="slider-field" id="layer-cutoff-row"><span>Subject cutoff<output id="layer-cutoff-out">0.15</output></span><input id="layer-cutoff" type="range" min="0" max="1" step="0.01" value="0.15"></label>
+            <div id="layer-palette"></div>
+            <p class="hint">Colors follow photo tones. Uncheck a layer to hide it. Empty regions stay white.</p>
+          </div>
+        </div>
+      </details>
+      <details class="control-section">
+        <summary>Photo adjustments</summary>
+        <div class="detail-content">
+          <label class="field">Working resolution<select id="resolution"><option value="600">Quick · 600 px</option><option value="1000" selected>Standard · 1000 px</option><option value="1800">Fine · 1800 px</option></select></label>
+          <label class="slider-field"><span>Brightness<output id="brightness-out">1.00</output></span><input id="brightness" type="range" min="0.25" max="2.5" step="0.05" value="1"></label>
+          <label class="slider-field"><span>Contrast<output id="contrast-out">1.00</output></span><input id="contrast" type="range" min="0.25" max="3" step="0.05" value="1"></label>
+          <label class="check-row"><input id="invert" type="checkbox">Invert photo tones</label>
+          <label class="field">Downsample<select id="downsample"><option>1</option><option selected>2</option><option>4</option><option>8</option></select></label>
+          <p class="hint">Finer resolution adds detail and can take longer. Large photos are resized on your device.</p>
+        </div>
+      </details>
+      <details class="control-section">
+        <summary>Paper & size <span id="paper-label">A4</span></summary>
+        <div class="detail-content">
+          <div class="field-pair"><label class="field">Paper<select id="paper"><option>A6</option><option>A5</option><option selected>A4</option><option>A3</option><option>A2</option><option value="letter">US Letter</option><option value="tabloid">Tabloid</option></select></label><label class="field">Orientation<select id="orientation"><option value="auto">Auto</option><option value="landscape" selected>Landscape</option><option value="portrait">Portrait</option></select></label></div>
+          <label class="slider-field"><span>Margin<output id="margin-out">15 mm</output></span><input id="margin" type="range" min="0" max="40" step="1" value="15"></label>
+          <label class="slider-field"><span id="stroke-label">Dot size<output id="stroke-out">0.45 mm</output></span><input id="stroke" type="range" min="0.1" max="1.5" step="0.05" value="0.45"></label>
+          <p class="hint">Downloads include the whole page, regardless of preview zoom. Dimensions are saved in millimetres.</p>
+        </div>
+      </details>
+      <div class="render-controls"><label class="check-row"><input id="auto-update" type="checkbox" checked>Update automatically</label><button class="primary" id="render" disabled>Preparing studio…</button></div>
+    </aside>
+    <section class="workspace" aria-label="Drawing preview">
+      <div class="workspace-heading"><div><p class="eyebrow">A NEW WAY TO SEE YOUR PHOTOS</p><h1>Your image, reimagined.</h1><p class="intro">A few dots. A flowing line. Something entirely yours.</p></div><div class="workspace-mark" aria-hidden="true">✳</div></div>
+      <div class="preview-toolbar">
+        <div class="view-tabs" role="group" aria-label="Preview image"><button id="drawing-tab" class="selected" aria-pressed="true">Drawing</button><button id="photo-tab" aria-pressed="false">Original</button></div>
+        <div class="preview-actions"><button class="tool-button" id="pin" disabled title="Keep this drawing for comparison"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></svg>Compare</button><label class="zoom-label"><span class="visually-hidden">Preview zoom</span><select id="zoom"><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option></select></label><button class="tool-button" id="fit">Fit</button></div>
+      </div>
+      <div class="preview-stage" id="preview-stage">
+        <div class="page-wrap" id="page-wrap"><div class="paper" id="paper-preview"><img id="drawing-image" src="./assets/demo-points.svg" alt="Stippled drawing of the Paper bloom demo"><img id="photo-image" src="./assets/paper-bloom.png" alt="Original Paper bloom demo" hidden></div></div>
+        <span class="canvas-label" id="canvas-label">STIPPLING / PAPER BLOOM</span>
+        <span class="canvas-badge" id="canvas-badge">Example preview</span>
+      </div>
+      <div class="drawing-info"><div id="drawing-stats">Dots with a little personality.</div><div id="layer-legend" class="layer-legend"><span><i style="background:#1e293b"></i>Ink</span></div></div>
+      <div class="engine-status" id="engine-status" role="status" aria-live="polite"><span class="spinner" id="status-spinner"></span><span id="status-message">Loading the drawing tools for your browser…</span><button class="text-button" id="retry" hidden>Retry</button></div>
+      <div class="download-panel"><div><strong>Take your drawing with you.</strong><p>Print it, share it, or send the vectors to your plotter.</p></div><div class="download-buttons"><button class="secondary download" id="download-svg" disabled>SVG</button><button class="secondary download" id="download-png" disabled>PNG</button><button class="primary download" id="download-all" disabled>Download all</button></div></div>
+      <p class="download-note">All files includes your SVG, high-resolution PNG, settings, and separate color layers.</p>
+      <div class="comparison" id="comparison" hidden><div class="section-heading"><h2>Pinned comparison</h2><button class="text-button" id="clear-pin">Remove</button></div><img id="pinned-image" alt="Pinned drawing for comparison"><p id="pinned-label"></p></div>
+      <footer class="studio-footer"><span>Made for curious eyes and inky hands.</span><span>No account. No photo uploads. Just create.</span></footer>
+    </section>
+  </main>
+  <dialog id="help-dialog"><div class="dialog-heading"><h2>A small studio. Lots to explore.</h2><button class="icon-button" id="help-close" aria-label="Close help">×</button></div><p>Start with the demo, or choose your own photo. Pick a style and tune it until it feels right.</p><div class="help-grid"><div><h3>Find your mark</h3><p>Stippling uses individual dots. Contours trace tones. Ridgelines and 3D views turn light into terrain. Hatching, circles, and scribbles add texture.</p></div><div><h3>Make it colorful</h3><p>Open Ink & color layers. Separate subject and background using a tone cutoff, or use up to four tone bands. Pick a color for each layer.</p></div><div><h3>Keep your originals private</h3><p>Photos are processed in this browser and are never uploaded by this app. Reloading clears them. The drawing tools download on your first visit.</p></div><div><h3>Take it to paper</h3><p>Set paper size and margins, then download SVG, PNG, or all files. The archive includes one SVG per visible color layer for separate pen passes. Dots are filled SVG circles.</p></div></div><p class="hint">Subject separation follows tones, so busy backgrounds may need tuning. 3D heights come from photo tones rather than measured scene depth. Higher detail takes longer; the page stays responsive while your drawing is built.</p><button class="primary" id="help-done">Let's make something</button></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript><p class="no-script">This drawing studio needs JavaScript. Enable it to process photos on your device.</p></noscript>
+</body>
+</html>
